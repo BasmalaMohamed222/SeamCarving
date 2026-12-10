@@ -76,8 +76,50 @@ namespace SeamCarving
         // 3. Find minimum vertical seam using DAG Shortest Path (returns column index per row, length = Height)
         public static int[] FindVerticalSeam_DAG(double[,] energyMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
+          
+            int H = energyMatrix.GetLength(0);
+            int W = energyMatrix.GetLength(1);
+
+            double[,] distTo = new double[H, W];
+            int[,] prevColMap = new int[H, W];
+
+            // Init row 0: cost = its own energy, no parent (-7)
+            for (int x = 0; x < W; x++)
+            {
+                distTo[0, x] = energyMatrix[0, x];
+                prevColMap[0, x] = -7;
+            }
+
+            // Init other rows: cost = infinity
+            for (int y = 1; y < H; y++)
+                for (int x = 0; x < W; x++)
+                    distTo[y, x] = double.PositiveInfinity;
+
+            // Relax every edge once, row by row (topological order)
+            for (int y = 0; y < H - 1; y++)
+                for (int x = 0; x < W; x++)
+                    for (int nx = x - 1; nx <= x + 1; nx++)
+                        if (nx >= 0 && nx < W)
+                            if (distTo[y, x] + energyMatrix[y + 1, nx] < distTo[y + 1, nx])   // strict <
+                            {
+                                distTo[y + 1, nx] = distTo[y, x] + energyMatrix[y + 1, nx];
+                                prevColMap[y + 1, nx] = x;
+                            }
+
+            // Best end in last row (first minimum from the left)
+            int minX = 0;
+            for (int x = 1; x < W; x++)
+                if (distTo[H - 1, x] < distTo[H - 1, minX])
+                    minX = x;
+
+            // Backtrack
+            int[] seam = new int[H];
+            seam[H - 1] = minX;
+            for (int y = H - 1; y > 0; y--)
+                seam[y - 1] = prevColMap[y, seam[y]];
+
+            return seam;
+        
         }
 
         // 4. Find minimum horizontal seam using Dynamic Programming (returns row index per column, length = Width)
