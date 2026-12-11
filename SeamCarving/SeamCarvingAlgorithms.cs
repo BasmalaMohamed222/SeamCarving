@@ -69,8 +69,57 @@ namespace SeamCarving
         // 2. Find minimum vertical seam using Dynamic Programming (returns column index per row, length = Height)
         public static int[] FindVerticalSeam_DP(double[,] energyMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
+            int H = energyMatrix.GetLength(0);
+            int W = energyMatrix.GetLength(1);
+
+            double[,] costGrid = new double[H, W]; // minimum path cost ending at (y, x)
+            int[,] parent = new int[H, W];         // column chosen in the row above
+
+            // Base case: first row
+            for (int x = 0; x < W; x++)
+            {
+                costGrid[0, x] = energyMatrix[0, x];
+                parent[0, x] = -7;
+            }
+
+            // Fill the remaining rows
+            for (int y = 1; y < H; y++)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    int bestX = -1;
+                    double bestVal = double.PositiveInfinity;
+
+                    // Check x-1, then x, then x+1 with strict '<'  =>  ties pick the smaller index
+                    for (int nx = Math.Max(0, x - 1); nx <= Math.Min(W - 1, x + 1); nx++)
+                    {
+                        if (costGrid[y - 1, nx] < bestVal)
+                        {
+                            bestVal = costGrid[y - 1, nx];
+                            bestX = nx;
+                        }
+                    }
+
+                    costGrid[y, x] = energyMatrix[y, x] + bestVal;
+                    parent[y, x] = bestX;
+                }
+            }
+
+            // Minimum entry in the last row (first minimum from the left)
+            int minX = 0;
+            for (int x = 1; x < W; x++)
+            {
+                if (costGrid[H - 1, x] < costGrid[H - 1, minX])
+                    minX = x;
+            }
+
+            // Backtracking
+            int[] seam = new int[H];
+            seam[H - 1] = minX;
+            for (int y = H - 1; y > 0; y--)
+                seam[y - 1] = parent[y, seam[y]];
+
+            return seam;
         }
 
         // 3. Find minimum vertical seam using DAG Shortest Path (returns column index per row, length = Height)
@@ -125,8 +174,57 @@ namespace SeamCarving
         // 4. Find minimum horizontal seam using Dynamic Programming (returns row index per column, length = Width)
         public static int[] FindHorizontalSeam_DP(double[,] energyMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
+            int H = energyMatrix.GetLength(0);
+            int W = energyMatrix.GetLength(1);
+
+            double[,] costGrid = new double[H, W]; // minimum path cost ending at (y, x)
+            int[,] parent = new int[H, W];         // row chosen in the column to the left
+
+            // Base case: first column
+            for (int y = 0; y < H; y++)
+            {
+                costGrid[y, 0] = energyMatrix[y, 0];
+                parent[y, 0] = -7;
+            }
+
+            // Outer loop on x (columns), inner loop on y (rows)
+            for (int x = 1; x < W; x++)
+            {
+                for (int y = 0; y < H; y++)
+                {
+                    int bestY = -1;
+                    double bestVal = double.PositiveInfinity;
+
+                    // Check y-1, then y, then y+1 with strict '<'  =>  ties pick the smaller index
+                    for (int ny = Math.Max(0, y - 1); ny <= Math.Min(H - 1, y + 1); ny++)
+                    {
+                        if (costGrid[ny, x - 1] < bestVal)
+                        {
+                            bestVal = costGrid[ny, x - 1];
+                            bestY = ny;
+                        }
+                    }
+
+                    costGrid[y, x] = energyMatrix[y, x] + bestVal;
+                    parent[y, x] = bestY;
+                }
+            }
+
+            // Minimum entry in the last column (first minimum from the top)
+            int minY = 0;
+            for (int y = 1; y < H; y++)
+            {
+                if (costGrid[y, W - 1] < costGrid[minY, W - 1])
+                    minY = y;
+            }
+
+            // Backtracking
+            int[] seam = new int[W];
+            seam[W - 1] = minY;
+            for (int x = W - 1; x > 0; x--)
+                seam[x - 1] = parent[seam[x], x];
+
+            return seam;
         }
 
         // 5. Remove vertical seam and return new image of size [Height, Width - 1]
