@@ -6,6 +6,7 @@ namespace SeamCarving
     // You can add helper functions inside this class if needed.
     public class SeamCarvingAlgorithms
     {
+        private const double GRAD_EPS = 1e-11;
         private static int WrapCoord(int idx, int limit)
         {
             return ((idx % limit) + limit) % limit;
@@ -19,9 +20,6 @@ namespace SeamCarving
 
             
             double[,] energyMatrix = new double[height, width];
-
-        
-            const double GRAD_EPS = 1e-11;
 
             
             for (int y = 0; y < height; y++)
