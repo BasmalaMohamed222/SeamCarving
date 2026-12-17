@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace SeamCarving
 {
@@ -228,15 +228,69 @@ namespace SeamCarving
         // 5. Remove vertical seam and return new image of size [Height, Width - 1]
         public static RGBPixel[,] RemoveVerticalSeam(RGBPixel[,] imageMatrix, int[] seam)
         {
-            // Write your code here
-            throw new NotImplementedException();
+            if (imageMatrix == null)
+                throw new ArgumentNullException(nameof(imageMatrix));
+            if (seam == null)
+                throw new ArgumentNullException(nameof(seam));
+
+            int height = imageMatrix.GetLength(0);
+            int width = imageMatrix.GetLength(1);
+
+            if (width <= 1)
+                throw new ArgumentException("Image width must be greater than 1 to remove a vertical seam.", nameof(imageMatrix));
+            if (seam.Length != height)
+                throw new ArgumentException("Vertical seam length must match image height.", nameof(seam));
+
+            RGBPixel[,] result = new RGBPixel[height, width - 1];
+
+            for (int y = 0; y < height; y++)
+            {
+                int skipX = seam[y];
+                if (skipX < 0 || skipX >= width)
+                    throw new ArgumentOutOfRangeException(nameof(seam), "Seam column index is out of bounds.");
+
+                for (int x = 0; x < skipX; x++)
+                    result[y, x] = imageMatrix[y, x];
+
+                for (int x = skipX + 1; x < width; x++)
+                    result[y, x - 1] = imageMatrix[y, x];
+            }
+
+            return result;
         }
 
         // 6. Remove horizontal seam and return new image of size [Height - 1, Width]
         public static RGBPixel[,] RemoveHorizontalSeam(RGBPixel[,] imageMatrix, int[] seam)
         {
-            // Write your code here
-            throw new NotImplementedException();
+            if (imageMatrix == null)
+                throw new ArgumentNullException(nameof(imageMatrix));
+            if (seam == null)
+                throw new ArgumentNullException(nameof(seam));
+
+            int height = imageMatrix.GetLength(0);
+            int width = imageMatrix.GetLength(1);
+
+            if (height <= 1)
+                throw new ArgumentException("Image height must be greater than 1 to remove a horizontal seam.", nameof(imageMatrix));
+            if (seam.Length != width)
+                throw new ArgumentException("Horizontal seam length must match image width.", nameof(seam));
+
+            RGBPixel[,] result = new RGBPixel[height - 1, width];
+
+            for (int x = 0; x < width; x++)
+            {
+                int skipY = seam[x];
+                if (skipY < 0 || skipY >= height)
+                    throw new ArgumentOutOfRangeException(nameof(seam), "Seam row index is out of bounds.");
+
+                for (int y = 0; y < skipY; y++)
+                    result[y, x] = imageMatrix[y, x];
+
+                for (int y = skipY + 1; y < height; y++)
+                    result[y - 1, x] = imageMatrix[y, x];
+            }
+
+            return result;
         }
     }
 }
