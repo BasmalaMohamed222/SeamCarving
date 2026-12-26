@@ -29,10 +29,21 @@ namespace SeamCarving
             this.lblWidth = new System.Windows.Forms.Label();
             this.lblHeight = new System.Windows.Forms.Label();
             this.lblStatus = new System.Windows.Forms.Label();
+            this.chkForwardEnergy = new System.Windows.Forms.CheckBox();
+            this.btnCarveOptimal = new System.Windows.Forms.Button();
+            this.grpMask = new System.Windows.Forms.GroupBox();
+            this.rbMaskNone = new System.Windows.Forms.RadioButton();
+            this.rbMaskProtect = new System.Windows.Forms.RadioButton();
+            this.rbMaskRemove = new System.Windows.Forms.RadioButton();
+            this.lblBrush = new System.Windows.Forms.Label();
+            this.numBrushSize = new System.Windows.Forms.NumericUpDown();
+            this.btnClearMask = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.picOriginal)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picProcessed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numTargetWidth)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numTargetHeight)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numBrushSize)).BeginInit();
+            this.grpMask.SuspendLayout();
             this.SuspendLayout();
             // 
             // picOriginal
@@ -44,6 +55,9 @@ namespace SeamCarving
             this.picOriginal.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.picOriginal.TabIndex = 0;
             this.picOriginal.TabStop = false;
+            this.picOriginal.MouseDown += new System.Windows.Forms.MouseEventHandler(this.picOriginal_MouseDown);
+            this.picOriginal.MouseMove += new System.Windows.Forms.MouseEventHandler(this.picOriginal_MouseMove);
+            this.picOriginal.MouseUp += new System.Windows.Forms.MouseEventHandler(this.picOriginal_MouseUp);
             // 
             // picProcessed
             // 
@@ -166,11 +180,110 @@ namespace SeamCarving
             this.lblHeight.TabIndex = 12;
             this.lblHeight.Text = "Target Height:";
             // 
+            // chkForwardEnergy
+            // 
+            this.chkForwardEnergy.AutoSize = true;
+            this.chkForwardEnergy.Location = new System.Drawing.Point(500, 431);
+            this.chkForwardEnergy.Name = "chkForwardEnergy";
+            this.chkForwardEnergy.Size = new System.Drawing.Size(110, 17);
+            this.chkForwardEnergy.TabIndex = 14;
+            this.chkForwardEnergy.Text = "Forward Energy";
+            this.chkForwardEnergy.UseVisualStyleBackColor = true;
+            // 
+            // btnCarveOptimal
+            // 
+            this.btnCarveOptimal.BackColor = System.Drawing.Color.Khaki;
+            this.btnCarveOptimal.Location = new System.Drawing.Point(625, 425);
+            this.btnCarveOptimal.Name = "btnCarveOptimal";
+            this.btnCarveOptimal.Size = new System.Drawing.Size(130, 28);
+            this.btnCarveOptimal.TabIndex = 15;
+            this.btnCarveOptimal.Text = "Carve (Optimal Order)";
+            this.btnCarveOptimal.UseVisualStyleBackColor = false;
+            this.btnCarveOptimal.Click += new System.EventHandler(this.btnCarveOptimal_Click);
+            // 
+            // grpMask
+            // 
+            this.grpMask.Controls.Add(this.btnClearMask);
+            this.grpMask.Controls.Add(this.numBrushSize);
+            this.grpMask.Controls.Add(this.lblBrush);
+            this.grpMask.Controls.Add(this.rbMaskRemove);
+            this.grpMask.Controls.Add(this.rbMaskProtect);
+            this.grpMask.Controls.Add(this.rbMaskNone);
+            this.grpMask.Location = new System.Drawing.Point(12, 462);
+            this.grpMask.Name = "grpMask";
+            this.grpMask.Size = new System.Drawing.Size(856, 52);
+            this.grpMask.TabIndex = 16;
+            this.grpMask.TabStop = false;
+            this.grpMask.Text = "Object Mask (Drag mouse on Original Image to paint)";
+            // 
+            // rbMaskNone
+            // 
+            this.rbMaskNone.AutoSize = true;
+            this.rbMaskNone.Checked = true;
+            this.rbMaskNone.Location = new System.Drawing.Point(15, 22);
+            this.rbMaskNone.Name = "rbMaskNone";
+            this.rbMaskNone.Size = new System.Drawing.Size(85, 17);
+            this.rbMaskNone.TabIndex = 0;
+            this.rbMaskNone.TabStop = true;
+            this.rbMaskNone.Text = "None (View)";
+            this.rbMaskNone.UseVisualStyleBackColor = true;
+            // 
+            // rbMaskProtect
+            // 
+            this.rbMaskProtect.AutoSize = true;
+            this.rbMaskProtect.ForeColor = System.Drawing.Color.DarkGreen;
+            this.rbMaskProtect.Location = new System.Drawing.Point(120, 22);
+            this.rbMaskProtect.Name = "rbMaskProtect";
+            this.rbMaskProtect.Size = new System.Drawing.Size(130, 17);
+            this.rbMaskProtect.TabIndex = 1;
+            this.rbMaskProtect.Text = "Protect Object (Green)";
+            this.rbMaskProtect.UseVisualStyleBackColor = true;
+            // 
+            // rbMaskRemove
+            // 
+            this.rbMaskRemove.AutoSize = true;
+            this.rbMaskRemove.ForeColor = System.Drawing.Color.DarkRed;
+            this.rbMaskRemove.Location = new System.Drawing.Point(270, 22);
+            this.rbMaskRemove.Name = "rbMaskRemove";
+            this.rbMaskRemove.Size = new System.Drawing.Size(130, 17);
+            this.rbMaskRemove.TabIndex = 2;
+            this.rbMaskRemove.Text = "Remove Object (Red)";
+            this.rbMaskRemove.UseVisualStyleBackColor = true;
+            // 
+            // lblBrush
+            // 
+            this.lblBrush.AutoSize = true;
+            this.lblBrush.Location = new System.Drawing.Point(430, 24);
+            this.lblBrush.Name = "lblBrush";
+            this.lblBrush.Size = new System.Drawing.Size(60, 13);
+            this.lblBrush.TabIndex = 3;
+            this.lblBrush.Text = "Brush Size:";
+            // 
+            // numBrushSize
+            // 
+            this.numBrushSize.Location = new System.Drawing.Point(495, 21);
+            this.numBrushSize.Maximum = new decimal(new int[] { 60, 0, 0, 0 });
+            this.numBrushSize.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.numBrushSize.Name = "numBrushSize";
+            this.numBrushSize.Size = new System.Drawing.Size(55, 20);
+            this.numBrushSize.TabIndex = 4;
+            this.numBrushSize.Value = new decimal(new int[] { 12, 0, 0, 0 });
+            // 
+            // btnClearMask
+            // 
+            this.btnClearMask.Location = new System.Drawing.Point(575, 18);
+            this.btnClearMask.Name = "btnClearMask";
+            this.btnClearMask.Size = new System.Drawing.Size(100, 26);
+            this.btnClearMask.TabIndex = 5;
+            this.btnClearMask.Text = "Clear Mask";
+            this.btnClearMask.UseVisualStyleBackColor = true;
+            this.btnClearMask.Click += new System.EventHandler(this.btnClearMask_Click);
+            // 
             // lblStatus
             // 
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStatus.Location = new System.Drawing.Point(12, 465);
+            this.lblStatus.Location = new System.Drawing.Point(12, 524);
             this.lblStatus.Name = "lblStatus";
             this.lblStatus.Size = new System.Drawing.Size(325, 15);
             this.lblStatus.TabIndex = 13;
@@ -180,7 +293,10 @@ namespace SeamCarving
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(884, 495);
+            this.ClientSize = new System.Drawing.Size(884, 555);
+            this.Controls.Add(this.grpMask);
+            this.Controls.Add(this.btnCarveOptimal);
+            this.Controls.Add(this.chkForwardEnergy);
             this.Controls.Add(this.lblStatus);
             this.Controls.Add(this.lblHeight);
             this.Controls.Add(this.lblWidth);
@@ -204,6 +320,9 @@ namespace SeamCarving
             ((System.ComponentModel.ISupportInitialize)(this.picProcessed)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numTargetWidth)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numTargetHeight)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numBrushSize)).EndInit();
+            this.grpMask.ResumeLayout(false);
+            this.grpMask.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
         }
@@ -222,5 +341,14 @@ namespace SeamCarving
         private System.Windows.Forms.Label lblWidth;
         private System.Windows.Forms.Label lblHeight;
         private System.Windows.Forms.Label lblStatus;
+        private System.Windows.Forms.CheckBox chkForwardEnergy;
+        private System.Windows.Forms.Button btnCarveOptimal;
+        private System.Windows.Forms.GroupBox grpMask;
+        private System.Windows.Forms.RadioButton rbMaskNone;
+        private System.Windows.Forms.RadioButton rbMaskProtect;
+        private System.Windows.Forms.RadioButton rbMaskRemove;
+        private System.Windows.Forms.Label lblBrush;
+        private System.Windows.Forms.NumericUpDown numBrushSize;
+        private System.Windows.Forms.Button btnClearMask;
     }
 }
